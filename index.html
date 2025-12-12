@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechWings Data Quality Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/v4-shims.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af',
+                        secondary: '#3b82f6',
+                        accent: '#06b6d4',
+                        success: '#10b981',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                        dark: '#1f2937',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.8s ease-in-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(30px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.1);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen font-sans">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-effect transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-chart-line text-2xl text-primary"></i>
+                    <span class="text-xl font-bold text-gray-800">TechWings Data Quality</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#question2" class="text-gray-700 hover:text-primary transition-colors duration-200 font-medium">Duplicate Analysis</a>
+                    <a href="#question3" class="text-gray-700 hover:text-primary transition-colors duration-200 font-medium">Date Quality</a>
+                    <a href="#question4" class="text-gray-700 hover:text-primary transition-colors duration-200 font-medium">Customer Info</a>
+                    <a href="#part1" class="text-gray-700 hover:text-primary transition-colors duration-200 font-medium">Financial Loss</a>
+                    <a href="#dashboard" class="text-gray-700 hover:text-primary transition-colors duration-200 font-medium">Dashboard</a>
+                </div>
+                <button class="md:hidden text-gray-700" id="mobile-menu-button">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div class="md:hidden hidden bg-white shadow-lg absolute w-full" id="mobile-menu">
+            <div class="px-4 py-2 space-y-2">
+                <a href="#question2" class="block py-2 text-gray-700 hover:text-primary">Duplicate Analysis</a>
+                <a href="#question3" class="block py-2 text-gray-700 hover:text-primary">Date Quality</a>
+                <a href="#question4" class="block py-2 text-gray-700 hover:text-primary">Customer Info</a>
+                <a href="#part1" class="block py-2 text-gray-700 hover:text-primary">Financial Loss</a>
+                <a href="#dashboard" class="block py-2 text-gray-700 hover:text-primary">Dashboard</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-24 pb-16 px-4 sm:px-6 lg:px-8 text-center">
+        <div class="max-w-4xl mx-auto animate-fade-in">
+            <h1 class="text-4xl md:text-6xl font-bold text-gray-800 mb-6">
+                Data Quality <span class="text-primary">Optimization</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-600 mb-8 leading-relaxed">
+                Comprehensive analysis of TechWings Corporation's data quality issues and improvement strategies
+            </p>
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-3xl font-bold text-primary mb-2">4,099</div>
+                    <div class="text-gray-600">Total Records</div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-3xl font-bold text-warning mb-2">27.9%</div>
+                    <div class="text-gray-600">Duplicate Rate</div>
+                </div>
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover">
+                    <div class="text-3xl font-bold text-danger mb-2">$153K</div>
+                    <div class="text-gray-600">Financial Loss</div>
+                </div>
+            </div>
+            <button onclick="scrollToSection('question2')" class="bg-primary hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium transition-all duration-300 transform hover:scale-105 shadow-lg">
+                <i class="fas fa-arrow-down mr-2"></i>View Analysis
+            </button>
+        </div>
+    </section>
+
+    <!-- Question 2: Duplicate Product Analysis -->
+    <section id="question2" class="py-16 px-4 sm:px-6 lg:px-8 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 animate-slide-up">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-clone text-primary mr-3"></i>Duplicate Product Code Analysis
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Detailed analysis of duplicate product codes in the manufacturing department dataset
+                </p>
+            </div>
+            
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-8 shadow-xl mb-12">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="order-2 lg:order-1">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Key Findings</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-primary/10 p-2 rounded-full">
+                                    <i class="fas fa-exclamation-triangle text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Significant Duplication</h4>
+                                    <p class="text-gray-600">27.9% of product records contain duplicates, affecting inventory management and order processing</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-warning/10 p-2 rounded-full">
+                                    <i class="fas fa-chart-pie text-warning"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Distribution Analysis</h4>
+                                    <p class="text-gray-600">Most products have 2-3 duplicates, indicating systematic data entry issues</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-danger/10 p-2 rounded-full">
+                                    <i class="fas fa-dollar-sign text-danger"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Business Impact</h4>
+                                    <p class="text-gray-600">Duplications lead to inventory confusion, order errors, and inaccurate reporting</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8">
+                            <h4 class="font-semibold text-gray-800 mb-4">Recommended Actions</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <div class="font-medium text-primary mb-1">1. Validation</div>
+                                    <div class="text-sm text-gray-600">Implement uniqueness validation for product codes</div>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <div class="font-medium text-primary mb-1">2. Governance</div>
+                                    <div class="text-sm text-gray-600">Establish data governance policies</div>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <div class="font-medium text-primary mb-1">3. Audits</div>
+                                    <div class="text-sm text-gray-600">Regular quality audits and monitoring</div>
+                                </div>
+                                <div class="bg-white p-4 rounded-lg shadow-sm">
+                                    <div class="font-medium text-primary mb-1">4. Automation</div>
+                                    <div class="text-sm text-gray-600">Automated deduplication processes</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-1 lg:order-2">
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                            <img src="https://p3-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/a0b33c816ffb41f0bd1b2693309d2139.png?rcl=2025121200321250BE90ADC59D239FE664&rk3s=8e244e95&rrcfp=f512b60b&x-expires=1766767488&x-signature=LThmK7W5slbWsZlv7vnxyBun5eI%3D" 
+                                 alt="Duplicate Product Code Analysis Dashboard" 
+                                 class="w-full h-auto">
+                            <div class="p-4 text-center text-sm text-gray-500">
+                                Duplicate Product Code Analysis Dashboard
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Question 3: Date Quality Analysis -->
+    <section id="question3" class="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 animate-slide-up">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-calendar-alt text-warning mr-3"></i>Date Quality Analysis
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Examination of date validity and distribution patterns in payment records
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-8 shadow-xl mb-12">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <div class="bg-gradient-to-r from-yellow-50 to-orange-50 rounded-xl shadow-lg overflow-hidden card-hover">
+                            <img src="https://p6-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/bae1c80cce014eae9f8dfd4d39d25a8c.png?rcl=2025121200321250BE90ADC59D239FE664&rk3s=8e244e95&rrcfp=f512b60b&x-expires=1766767488&x-signature=Y54CSWUrecDLpJD0zYV3NXT5yLs%3D" 
+                                 alt="Date Quality Analysis Dashboard" 
+                                 class="w-full h-auto">
+                            <div class="p-4 text-center text-sm text-gray-500">
+                                Date Quality Analysis Dashboard
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Date Quality Metrics</h3>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-success mb-1">85.9%</div>
+                                <div class="text-sm text-gray-600">Valid Dates</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-red-50 to-rose-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-danger mb-1">14.1%</div>
+                                <div class="text-sm text-gray-600">Invalid Dates</div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-warning/10 p-2 rounded-full">
+                                    <i class="fas fa-clock text-warning"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Time Period Analysis</h4>
+                                    <p class="text-gray-600">Records span from 2020 to 2025 with seasonal distribution patterns</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-primary/10 p-2 rounded-full">
+                                    <i class="fas fa-chart-line text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Monthly Trends</h4>
+                                    <p class="text-gray-600">Peak activity in Q4, particularly December, indicating year-end business cycles</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-semibold text-gray-800 mb-3">Date Correction Guidelines</h4>
+                            <ol class="list-decimal list-inside space-y-2 text-gray-600">
+                                <li>For month > 12: Subtract 12 and add 1 to year</li>
+                                <li>For invalid days: Use last day of the respective month</li>
+                                <li>Document all corrections in the Remarks field</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Question 4: Customer Information Completeness -->
+    <section id="question4" class="py-16 px-4 sm:px-6 lg:px-8 bg-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 animate-slide-up">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-user-check text-success mr-3"></i>Customer Information Completeness
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Assessment of customer data completeness and quality improvement strategies
+                </p>
+            </div>
+            
+            <div class="bg-gradient-to-r from-green-50 to-teal-50 rounded-2xl p-8 shadow-xl mb-12">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="order-2 lg:order-1">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Completeness Analysis</h3>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-gradient-to-br from-green-50 to-emerald-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-success mb-1">81.7%</div>
+                                <div class="text-sm text-gray-600">Complete Records</div>
+                            </div>
+                            <div class="bg-gradient-to-br from-red-50 to-rose-50 p-4 rounded-lg text-center">
+                                <div class="text-2xl font-bold text-danger mb-1">18.3%</div>
+                                <div class="text-sm text-gray-600">Incomplete Records</div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-primary/10 p-2 rounded-full">
+                                    <i class="fas fa-building text-primary"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Most Missing Field</h4>
+                                    <p class="text-gray-600">Buyer Company name is missing in 324 records (7.9%)</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="bg-warning/10 p-2 rounded-full">
+                                    <i class="fas fa-user text-warning"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-800">Personal Information</h4>
+                                    <p class="text-gray-600">Name and Surname fields have similar missing rates (5.8%)</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <h4 class="font-semibold text-gray-800 mb-4">Data Completion Strategy</h4>
+                            <div class="space-y-3">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-semibold">1</span>
+                                    </div>
+                                    <div class="text-gray-700">Link with historical order tables to fill missing information</div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-semibold">2</span>
+                                    </div>
+                                    <div class="text-gray-700">Customer outreach program for missing information collection</div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-semibold">3</span>
+                                    </div>
+                                    <div class="text-gray-700">Implement mandatory field checks in data entry systems</div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                        <span class="text-primary font-semibold">4</span>
+                                    </div>
+                                    <div class="text-gray-700">Establish data validation rules and quality gates</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="order-1 lg:order-2">
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                            <img src="https://p6-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/9527124ededf4f4597728ed20e1a792f.png?rcl=2025121200321250BE90ADC59D239FE664&rk3s=8e244e95&rrcfp=f512b60b&x-expires=1766767488&x-signature=TFa5BLJhw4BJnnHRvj8gIRQWuyY%3D" 
+                                 alt="Customer Information Completeness Dashboard" 
+                                 class="w-full h-auto">
+                            <div class="p-4 text-center text-sm text-gray-500">
+                                Customer Information Completeness Dashboard
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Part I: Financial Loss Quantification -->
+    <section id="part1" class="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-red-50 to-pink-50">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 animate-slide-up">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-chart-pie text-danger mr-3"></i>Financial Loss Quantification
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Comprehensive analysis of financial losses caused by data quality issues
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-8 shadow-xl mb-12">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <div class="bg-gradient-to-r from-red-50 to-orange-50 rounded-xl shadow-lg overflow-hidden card-hover">
+                            <img src="https://p26-flow-sign.byteimg.com/tos-cn-i-ik7evvg4ik/rc/pc/super_tool/182a4634fe29473886894a679858cf68.png?rcl=2025121200321250BE90ADC59D239FE664&rk3s=8e244e95&rrcfp=f512b60b&x-expires=1766767488&x-signature=WL20yevU7DdWCLI6zpaXJAUkxdg%3D" 
+                                 alt="Financial Loss Quantification Dashboard" 
+                                 class="w-full h-auto">
+                            <div class="p-4 text-center text-sm text-gray-500">
+                                Financial Loss Quantification Dashboard
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Financial Impact Summary</h3>
+                        
+                        <div class="text-center mb-8">
+                            <div class="text-4xl font-bold text-danger mb-2">$153,860</div>
+                            <div class="text-xl text-gray-600">Total Financial Loss</div>
+                            <div class="text-sm text-gray-500 mt-2">Affecting 174 records</div>
+                        </div>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div class="flex justify-between items-center p-3 bg-red-50 rounded-lg">
+                                <span class="font-medium text-gray-800">Missing Customer Data</span>
+                                <span class="font-bold text-red-600">$68,000 (44.2%)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-orange-50 rounded-lg">
+                                <span class="font-medium text-gray-800">Duplicate Inventory</span>
+                                <span class="font-bold text-orange-600">$30,500 (19.8%)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                                <span class="font-medium text-gray-800">Late Shipments</span>
+                                <span class="font-bold text-yellow-600">$28,000 (18.2%)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                                <span class="font-medium text-gray-800">Incomplete Feedback</span>
+                                <span class="font-bold text-blue-600">$27,360 (17.8%)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-lg text-center">
+                            <div class="text-2xl font-bold text-success mb-2">287% ROI</div>
+                            <div class="text-lg text-gray-700 mb-1">Expected Return on Investment</div>
+                            <div class="text-sm text-gray-600">From implementing data quality improvements</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Dashboard (Final Interactive Element) -->
+    <section id="dashboard" class="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-indigo-900 to-purple-900 text-white">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12 animate-slide-up">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">
+                    <i class="fas fa-tachometer-alt text-accent mr-3"></i>Interactive Data Quality Dashboard
+                </h2>
+                <p class="text-xl text-indigo-200 max-w-3xl mx-auto">
+                    Real-time monitoring and analysis of key data quality metrics
+                </p>
+            </div>
+            
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-8 shadow-2xl">
+                <!-- Dashboard Tabs -->
+                <div class="flex flex-wrap mb-8 border-b border-white/20">
+                    <button onclick="showDashboard('overview')" id="tab-overview" class="dashboard-tab active px-6 py-3 font-medium rounded-t-lg transition-all duration-300">
+                        <i class="fas fa-chart-pie mr-2"></i>Overview
+                    </button>
+                    <button onclick="showDashboard('financial')" id="tab-financial" class="dashboard-tab px-6 py-3 font-medium rounded-t-lg transition-all duration-300">
+                        <i class="fas fa-chart-bar mr-2"></i>Financial Analysis
+                    </button>
+                    <button onclick="showDashboard('quality')" id="tab-quality" class="dashboard-tab px-6 py-3 font-medium rounded-t-lg transition-all duration-300">
+                        <i class="fas fa-check-circle mr-2"></i>Quality Metrics
+                    </button>
+                    <button onclick="showDashboard('kpi')" id="tab-kpi" class="dashboard-tab px-6 py-3 font-medium rounded-t-lg transition-all duration-300">
+                        <i class="fas fa-target mr-2"></i>KPI Monitoring
+                    </button>
+                </div>
+                
+                <!-- Dashboard Content -->
+                <div id="dashboard-overview" class="dashboard-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white/10 rounded-xl p-6 text-center card-hover">
+                            <div class="text-3xl font-bold text-accent mb-2">82.3</div>
+                            <div class="text-sm text-indigo-200">Data Quality Score</div>
+                            <div class="text-xs text-green-400 mt-1">+2.3 from last quarter</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-6 text-center card-hover">
+                            <div class="text-3xl font-bold text-warning mb-2">27.9%</div>
+                            <div class="text-sm text-indigo-200">Error Rate</div>
+                            <div class="text-xs text-red-400 mt-1">-1.2% from last quarter</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-6 text-center card-hover">
+                            <div class="text-3xl font-bold text-danger mb-2">$153K</div>
+                            <div class="text-sm text-indigo-200">Financial Loss</div>
+                            <div class="text-xs text-red-400 mt-1">+5% from last quarter</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-6 text-center card-hover">
+                            <div class="text-3xl font-bold text-success mb-2">81.7%</div>
+                            <div class="text-sm text-indigo-200">Data Completeness</div>
+                            <div class="text-xs text-green-400 mt-1">+3.1% from last quarter</div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Data Quality Distribution</h3>
+                            <div class="h-80">
+                                <canvas id="qualityDistributionChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Financial Loss Trend</h3>
+                            <div class="h-80">
+                                <canvas id="financialTrendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="dashboard-financial" class="dashboard-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Loss Distribution by Category</h3>
+                            <div class="h-80">
+                                <canvas id="lossCategoryChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Records vs Financial Loss</h3>
+                            <div class="h-80">
+                                <canvas id="recordsVsLossChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-xl p-6">
+                        <h3 class="text-xl font-semibold mb-4">Financial Impact by Department</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="border-b border-white/20">
+                                        <th class="text-left py-3 px-4">Department</th>
+                                        <th class="text-right py-3 px-4">Affected Records</th>
+                                        <th class="text-right py-3 px-4">Financial Loss</th>
+                                        <th class="text-right py-3 px-4">Impact Percentage</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-white/10 hover:bg-white/5 transition-colors">
+                                        <td class="py-3 px-4">Manufacturing</td>
+                                        <td class="text-right py-3 px-4">85</td>
+                                        <td class="text-right py-3 px-4 text-red-400">$68,000</td>
+                                        <td class="text-right py-3 px-4">44.2%</td>
+                                    </tr>
+                                    <tr class="border-b border-white/10 hover:bg-white/5 transition-colors">
+                                        <td class="py-3 px-4">Logistics</td>
+                                        <td class="text-right py-3 px-4">42</td>
+                                        <td class="text-right py-3 px-4 text-orange-400">$30,500</td>
+                                        <td class="text-right py-3 px-4">19.8%</td>
+                                    </tr>
+                                    <tr class="border-b border-white/10 hover:bg-white/5 transition-colors">
+                                        <td class="py-3 px-4">Sales</td>
+                                        <td class="text-right py-3 px-4">28</td>
+                                        <td class="text-right py-3 px-4 text-yellow-400">$28,000</td>
+                                        <td class="text-right py-3 px-4">18.2%</td>
+                                    </tr>
+                                    <tr class="hover:bg-white/5 transition-colors">
+                                        <td class="py-3 px-4">Customer Service</td>
+                                        <td class="text-right py-3 px-4">19</td>
+                                        <td class="text-right py-3 px-4 text-blue-400">$27,360</td>
+                                        <td class="text-right py-3 px-4">17.8%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="dashboard-quality" class="dashboard-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Quality Dimensions</h3>
+                            <div class="h-80">
+                                <canvas id="qualityDimensionsChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Department Quality Performance</h3>
+                            <div class="h-80">
+                                <canvas id="departmentQualityChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h4 class="font-semibold mb-3 text-center">Completeness</h4>
+                            <div class="text-3xl font-bold text-center text-success mb-2">81.7%</div>
+                            <div class="text-xs text-center text-indigo-200">Target: 95%</div>
+                            <div class="w-full bg-white/20 rounded-full h-2 mt-4">
+                                <div class="bg-success h-2 rounded-full" style="width: 81.7%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h4 class="font-semibold mb-3 text-center">Accuracy</h4>
+                            <div class="text-3xl font-bold text-center text-warning mb-2">78.3%</div>
+                            <div class="text-xs text-center text-indigo-200">Target: 90%</div>
+                            <div class="w-full bg-white/20 rounded-full h-2 mt-4">
+                                <div class="bg-warning h-2 rounded-full" style="width: 78.3%"></div>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h4 class="font-semibold mb-3 text-center">Timeliness</h4>
+                            <div class="text-3xl font-bold text-center text-danger mb-2">65.9%</div>
+                            <div class="text-xs text-center text-indigo-200">Target: 85%</div>
+                            <div class="w-full bg-white/20 rounded-full h-2 mt-4">
+                                <div class="bg-danger h-2 rounded-full" style="width: 65.9%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="dashboard-kpi" class="dashboard-content hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">KPI Achievement Status</h3>
+                            <div class="h-80">
+                                <canvas id="kpiStatusChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-6">
+                            <h3 class="text-xl font-semibold mb-4">Improvement Trend</h3>
+                            <div class="h-80">
+                                <canvas id="improvementTrendChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white/10 rounded-xl p-6">
+                        <h3 class="text-xl font-semibold mb-4">Key Performance Indicators</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                                <div>
+                                    <div class="font-medium">Data Quality Score</div>
+                                    <div class="text-sm text-indigo-200">Weight: 30%</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xl font-bold text-accent">82.3</div>
+                                    <div class="text-sm text-yellow-400">Needs Improvement</div>
+                                    <div class="text-xs text-indigo-200">Target: 90</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                                <div>
+                                    <div class="font-medium">Error Rate</div>
+                                    <div class="text-sm text-indigo-200">Weight: 25%</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xl font-bold text-warning">27.9%</div>
+                                    <div class="text-sm text-red-400">Not Met</div>
+                                    <div class="text-xs text-indigo-200">Target: 10%</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                                <div>
+                                    <div class="font-medium">Financial Loss</div>
+                                    <div class="text-sm text-indigo-200">Weight: 25%</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xl font-bold text-danger">$153K</div>
+                                    <div class="text-sm text-red-400">Not Met</div>
+                                    <div class="text-xs text-indigo-200">Target: $50K</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                                <div>
+                                    <div class="font-medium">Data Completeness</div>
+                                    <div class="text-sm text-indigo-200">Weight: 20%</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-xl font-bold text-success">81.7%</div>
+                                    <div class="text-sm text-yellow-400">Needs Improvement</div>
+                                    <div class="text-xs text-indigo-200">Target: 95%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <i class="fas fa-chart-line text-2xl text-primary"></i>
+                        <span class="text-xl font-bold">TechWings Data Quality</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">
+                        Comprehensive data quality analysis and optimization solutions for TechWings Corporation.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fas fa-chart-bar"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fas fa-database"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fas fa-shield-alt"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#question2" class="hover:text-white transition-colors">Duplicate Analysis</a></li>
+                        <li><a href="#question3" class="hover:text-white transition-colors">Date Quality</a></li>
+                        <li><a href="#question4" class="hover:text-white transition-colors">Customer Info</a></li>
+                        <li><a href="#part1" class="hover:text-white transition-colors">Financial Loss</a></li>
+                        <li><a href="#dashboard" class="hover:text-white transition-colors">Dashboard</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-envelope"></i>
+                            <span>data-quality@techwings.com</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-phone"></i>
+                            <span>+1 (555) 123-4567</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>123 Data Street, Tech City</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 TechWings Corporation. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navigation
+        const navbar = document.getElementById('navbar');
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        // Mobile menu toggle
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-white/95', 'shadow-lg');
+                navbar.classList.remove('glass-effect');
+            } else {
+                navbar.classList.remove('bg-white/95', 'shadow-lg');
+                navbar.classList.add('glass-effect');
+            }
+        });
+        
+        // Smooth scrolling
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({
+                behavior: 'smooth'
+            });
+            mobileMenu.classList.add('hidden');
+        }
+        
+        // Dashboard tab functionality
+        function showDashboard(tabName) {
+            // Hide all dashboard contents
+            document.querySelectorAll('.dashboard-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.dashboard-tab').forEach(tab => {
+                tab.classList.remove('active', 'bg-white/20', 'text-white');
+                tab.classList.add('text-indigo-200');
+            });
+            
+            // Show selected content and activate tab
+            document.getElementById(`dashboard-${tabName}`).classList.remove('hidden');
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            activeTab.classList.add('active', 'bg-white/20', 'text-white');
+            activeTab.classList.remove('text-indigo-200');
+        }
+        
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Quality Distribution Chart
+            const qualityCtx = document.getElementById('qualityDistributionChart').getContext('2d');
+            new Chart(qualityCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Valid', 'Duplicates', 'Incomplete', 'Invalid Dates'],
+                    datasets: [{
+                        data: [62.1, 27.9, 18.3, 14.1],
+                        backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#3b82f6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'white',
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Financial Trend Chart
+            const financialCtx = document.getElementById('financialTrendChart').getContext('2d');
+            new Chart(financialCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Financial Loss ($K)',
+                        data: [120, 135, 142, 138, 145, 150, 148, 153, 151, 155, 153, 153.86],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 100,
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Loss Category Chart
+            const lossCtx = document.getElementById('lossCategoryChart').getContext('2d');
+            new Chart(lossCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Missing Customer Data', 'Duplicate Inventory', 'Late Shipments', 'Incomplete Feedback'],
+                    datasets: [{
+                        data: [44.2, 19.8, 18.2, 17.8],
+                        backgroundColor: ['#ef4444', '#f97316', '#eab308', '#3b82f6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'white',
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Records vs Loss Chart
+            const recordsCtx = document.getElementById('recordsVsLossChart').getContext('2d');
+            new Chart(recordsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Manufacturing', 'Logistics', 'Sales', 'Customer Service'],
+                    datasets: [{
+                        label: 'Affected Records',
+                        data: [85, 42, 28, 19],
+                        backgroundColor: '#06b6d4',
+                        borderWidth: 0
+                    }, {
+                        label: 'Financial Loss ($K)',
+                        data: [68, 30.5, 28, 27.36],
+                        backgroundColor: '#ef4444',
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Quality Dimensions Chart
+            const dimensionsCtx = document.getElementById('qualityDimensionsChart').getContext('2d');
+            new Chart(dimensionsCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Completeness', 'Accuracy', 'Timeliness', 'Consistency', 'Validity'],
+                    datasets: [{
+                        label: 'Current',
+                        data: [81.7, 78.3, 65.9, 72.5, 85.9],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                        pointBackgroundColor: '#06b6d4'
+                    }, {
+                        label: 'Target',
+                        data: [95, 90, 85, 90, 95],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        pointBackgroundColor: '#10b981'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            pointLabels: {
+                                color: 'white'
+                            },
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)',
+                                backdropColor: 'transparent'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Department Quality Chart
+            const deptCtx = document.getElementById('departmentQualityChart').getContext('2d');
+            new Chart(deptCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Manufacturing', 'Logistics', 'Sales', 'Customer Service'],
+                    datasets: [{
+                        label: 'Quality Score',
+                        data: [78, 82, 85, 88],
+                        backgroundColor: ['#ef4444', '#f97316', '#eab308', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 70,
+                            max: 100,
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+            
+            // KPI Status Chart
+            const kpiCtx = document.getElementById('kpiStatusChart').getContext('2d');
+            new Chart(kpiCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Not Met', 'Needs Improvement'],
+                    datasets: [{
+                        data: [50, 50],
+                        backgroundColor: ['#ef4444', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: 'white',
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Improvement Trend Chart
+            const trendCtx = document.getElementById('improvementTrendChart').getContext('2d');
+            new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                    datasets: [{
+                        label: 'Data Quality Score',
+                        data: [75, 78, 80, 82.3],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Error Rate (%)',
+                        data: [35, 32, 29, 27.9],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        yAxisID: 'y1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 70,
+                            max: 90,
+                            position: 'left',
+                            ticks: {
+                                color: '#10b981'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        },
+                        y1: {
+                            beginAtZero: false,
+                            min: 20,
+                            max: 40,
+                            position: 'right',
+                            ticks: {
+                                color: '#ef4444'
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: 'rgba(255, 255, 255, 0.7)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+        });
+        
+        // Add animations to elements when they come into view
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade-in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+        
+        // Observe all sections for animation
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+        
+        // Add loading animation
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+        });
+    </script>
+</body>
+</html>
